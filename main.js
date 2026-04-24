@@ -5,10 +5,18 @@ const { spawn } = require('child_process');
 let mainWindow;
 let serverProcess;
 
+function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 function createWindow() {
+    const isDev = process.env.NODE_ENV === 'development';
+    const iconPath = path.join(__dirname, isDev ? 'public' : 'dist', 'app-icon.png');
+
     mainWindow = new BrowserWindow({
         width: 1200,
         height: 800,
+        icon: iconPath,
         webPreferences: {
             nodeIntegration: true,
             contextIsolation: false
@@ -16,13 +24,11 @@ function createWindow() {
         autoHideMenuBar: true
     });
 
-    const isDev = process.env.NODE_ENV === 'development';
-
     if (isDev) {
         mainWindow.loadURL('http://localhost:5173');
         mainWindow.webContents.openDevTools();
     } else {
-        mainWindow.loadFile(path.join(__dirname, 'dist', 'index.html'));
+        mainWindow.loadURL('http://127.0.0.1:4000');
     }
 
     mainWindow.on('closed', function () {
@@ -31,17 +37,20 @@ function createWindow() {
 }
 
 function startServer() {
-    return new Promise((resolve) => {
-        const serverPath = path.join(__dirname, 'server', 'index.js');
-        serverProcess = spawn('node', [serverPath], {
-            stdio: 'inherit'
-        });
+    const serverPath = path.join(__dirname, 'server', 'index.js');
+    const isDev = process.env.NODE_ENV === 'development';
 
-        // Wait a second for the server to start (could be improved by waiting for stdout, but this is simple)
-        setTimeout(() => {
-            resolve();
-        }, 1000);
+    if (!isDev) {
+        require(serverPath);
+        return wait(1000);
+    }
+
+    serverProcess = spawn('node', [serverPath], {
+        stdio: 'inherit',
+        windowsHide: true
     });
+
+    return wait(1000);
 }
 
 app.on('ready', async () => {

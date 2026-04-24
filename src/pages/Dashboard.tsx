@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
-import { ArrowUpRight, ArrowDownLeft, Package, AlertTriangle, Clock, TrendingUp } from 'lucide-react';
+import { ArrowUpRight, ArrowDownLeft, AlertTriangle, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-
-const API = 'http://localhost:4000/api';
+import { apiFetch, hasPermission } from '../lib/api';
 
 export default function Dashboard({ user }: any) {
   const [stats, setStats] = useState<any>(null);
   const navigate = useNavigate();
+  const canManageMovement = hasPermission(user, 'movement:manage');
 
   useEffect(() => {
-    fetch(`${API}/dashboard/stats`).then(r => r.json()).then(setStats).catch(() => {});
+    apiFetch('/dashboard/stats').then(r => r.json()).then(setStats).catch(() => {});
   }, []);
 
   if (!stats) return <div className="loading" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>Loading dashboard...</div>;
@@ -27,18 +27,20 @@ export default function Dashboard({ user }: any) {
   return (
     <div className="animate-in">
       {/* Quick Actions */}
-      <div className="quick-actions">
-        <button className="quick-btn issue" onClick={() => navigate('/movement')}>
-          <ArrowUpRight size={20} /> Issue Item
-        </button>
-        <button className="quick-btn return" onClick={() => navigate('/movement?tab=return')}>
-          <ArrowDownLeft size={20} /> Return Item
-        </button>
-      </div>
+      {canManageMovement && (
+        <div className="quick-actions">
+          <button className="quick-btn issue" onClick={() => navigate('/movement')}>
+            <ArrowUpRight size={20} /> Issue Item
+          </button>
+          <button className="quick-btn return" onClick={() => navigate('/movement?tab=return')}>
+            <ArrowDownLeft size={20} /> Return Item
+          </button>
+        </div>
+      )}
 
       {/* Stats */}
       <div className="stats-grid">
-        <div className="stat-card" onClick={() => navigate('/movement')}>
+        <div className="stat-card" onClick={() => canManageMovement && navigate('/movement')} style={{ cursor: canManageMovement ? 'pointer' : 'default' }}>
           <div className="stat-icon blue"><ArrowUpRight size={22} /></div>
           <div className="stat-info">
             <h3>{stats.todays_issued}</h3>
@@ -52,7 +54,7 @@ export default function Dashboard({ user }: any) {
             <p>Returned Today</p>
           </div>
         </div>
-        <div className="stat-card" onClick={() => navigate('/movement?tab=return')}>
+        <div className="stat-card" onClick={() => canManageMovement && navigate('/movement?tab=return')} style={{ cursor: canManageMovement ? 'pointer' : 'default' }}>
           <div className="stat-icon amber"><Clock size={22} /></div>
           <div className="stat-info">
             <h3>{stats.items_out}</h3>

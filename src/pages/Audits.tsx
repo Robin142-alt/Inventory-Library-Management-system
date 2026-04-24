@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
 import { ClipboardCheck, Plus, X, Check, AlertTriangle } from 'lucide-react';
-
-const API = 'http://localhost:4000/api';
+import { apiFetch } from '../lib/api';
 
 export default function Audits({ user }: any) {
   const [audits, setAudits] = useState<any[]>([]);
-  const [items, setItems] = useState<any[]>([]);
   const [modal, setModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -18,10 +16,9 @@ export default function Audits({ user }: any) {
 
   const load = async () => {
     try {
-      const [aRes, iRes] = await Promise.all([fetch(`${API}/audits`), fetch(`${API}/items`)]);
+      const [aRes, iRes] = await Promise.all([apiFetch('/audits'), apiFetch('/items')]);
       setAudits(await aRes.json());
       const its = await iRes.json();
-      setItems(its);
       setChecks(its.map((it: any) => ({ item_id: it.id, item_name: it.name, expected: it.quantity, found: it.quantity, status: 'OK', note: '' })));
     } catch { }
     finally { setLoading(false); }
@@ -47,9 +44,8 @@ export default function Audits({ user }: any) {
     setMsg(null);
     const discrepancies = checks.filter(c => c.status !== 'OK' || parseInt(c.found) !== c.expected);
     try {
-      const res = await fetch(`${API}/audits`, {
+      const res = await apiFetch('/audits', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ term, date, conducted_by: user?.id, discrepancies: discrepancies.map(d => ({ ...d, update_stock: false })) })
       });
       const data = await res.json();
@@ -87,17 +83,24 @@ export default function Audits({ user }: any) {
                 <th>Term</th>
                 <th>Date</th>
                 <th>Conducted By</th>
+                <th>Discrepancies</th>
                 <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {audits.length === 0 ? (
-                <tr><td colSpan={4} style={{ textAlign: 'center', padding: 28, color: 'var(--text-muted)' }}>No audits yet. Start one above.</td></tr>
+                <tr><td colSpan={5} style={{ textAlign: 'center', padding: 28, color: 'var(--text-muted)' }}>No audits yet. Start one above.</td></tr>
               ) : audits.map(a => (
                 <tr key={a.id}>
                   <td style={{ fontWeight: 600 }}>{a.term}</td>
                   <td>{a.date}</td>
                   <td>{a.auditor_name}</td>
+                  <td>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ fontWeight: 700 }}>{a.discrepancy_count || 0}</span>
+                      {(a.open_discrepancies || 0) > 0 && <span className="badge badge-missing">{a.open_discrepancies} open</span>}
+                    </div>
+                  </td>
                   <td><span className="badge badge-available"><Check size={11} /> {a.status}</span></td>
                 </tr>
               ))}

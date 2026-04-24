@@ -1,51 +1,86 @@
-# St. Clare's Inventory Management System (SIMS)
+# St. Clare's Inventory Management System
 
-A fully offline-first desktop inventory management system built for a Kenyan boarding secondary school environment. 
+Offline-first inventory, stores, textbooks, asset, and audit control for a Kenyan secondary school environment.
 
-## 🛠️ Technology Stack
-- **Frontend**: React (Vite)
-- **Backend**: Node.js with Express (Local only)
-- **Database**: SQLite (Local single file)
-- **Desktop Wrapper**: Electron
+## What It Covers
 
-## 🚀 Setup Instructions
+- textbooks issued and returned by student
+- stores requisitions and goods received
+- issue and return tracking
+- tagged assets and asset event history
+- audit discrepancies and follow-up
+- stock counts, printable sheets, backups, and LAN sharing
 
-1. **Prerequisites**: Ensure you have Node.js installed.
-2. **Install Dependencies**: 
-   Open a terminal in this directory and run:
-   ```sh
-   npm install
-   ```
-3. **Run Application**:
-   For development mode, run:
-   ```sh
-   npm run dev
-   ```
-   *Note: This starts the Vite frontend, Express backend, and opens the Electron window.*
+## Deployment Outputs
 
-4. **Default Login**:
-   - **Username**: `admin`
-   - **Password**: `admin`
+Windows packages are built into [release](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/release>):
 
-## 📁 Project Structure
+- [St Clare's Inventory System Setup 1.0.0.exe](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/release/St Clare's Inventory System Setup 1.0.0.exe>)
+- [St Clare's Inventory System 1.0.0.exe](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/release/St Clare's Inventory System 1.0.0.exe>)
 
-- `main.js`: Electron desktop app entry point.
-- `server/`: Backend folder containing the Express API and SQLite database configuration.
-  - `database.js`: SQLite schema initialization and data seeding.
-  - `index.js`: Express server and routes.
-- `src/`: React frontend source code.
-  - `App.tsx`: Main React component containing routes, navigation, and core UI.
-  - `index.css`: Custom vanilla CSS with modern, rich aesthetics.
+## School Deployment Guide
 
-## ✨ Features Implemented
-- Local SQLite database with normalized tables.
-- Authentication with secure `bcryptjs` hashing.
-- Desktop deployment using Electron.
-- Rich, vanilla CSS-based aesthetics.
-- Pre-seeded locations, categories, and an admin user.
-- Dashboard with quick stats and recent movements.
+See [docs/DEPLOYMENT_GUIDE.md](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/docs/DEPLOYMENT_GUIDE.md>) for:
 
-## 📝 Next Steps
-- Implement full CRUD for the Inventory.
-- Complete the Item Movement module.
-- Expand Consumables tracking.
+- office installation steps
+- LAN use on shared computers
+- daily backup routine
+- restore and recovery steps
+- recommended low-computer school workflow
+
+Use [docs/ACCEPTANCE_CHECKLIST.md](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/docs/ACCEPTANCE_CHECKLIST.md>) during installation sign-off on the main office computer and one second LAN client.
+
+## Local Development
+
+Requirements:
+
+- Node.js
+- npm
+
+Install dependencies:
+
+```sh
+npm install
+```
+
+Run the development app:
+
+```sh
+npm run dev
+```
+
+Build the frontend:
+
+```sh
+npm run build
+```
+
+Build Windows packages:
+
+```sh
+npm run package:win
+```
+
+## Default Login
+
+- Username: `admin`
+- Password: `admin`
+
+## Key Runtime Paths
+
+- local dev database: [server/database.sqlite](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/server/database.sqlite>)
+- local dev backups: [server/backups](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/server/backups>)
+
+Packaged Windows app data is stored under:
+
+- `%APPDATA%\\StClaresInventorySystem\\database.sqlite`
+- `%APPDATA%\\StClaresInventorySystem\\backups\\`
+
+## Project Structure
+
+- [main.js](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/main.js>) - Electron entry point
+- [server/index.js](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/server/index.js>) - Express API and LAN app hosting
+- [server/database.js](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/server/database.js>) - SQLite schema and migrations
+- [src/App.tsx](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/src/App.tsx>) - routes and shell layout
+- [src/pages](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/src/pages>) - app modules
+- [scripts/package-win.js](</C:/Users/user/Desktop/PROJECTS/ST CLARES/StClaresInventorySystem/scripts/package-win.js>) - staging-based Windows packaging helper
